@@ -1,0 +1,19 @@
+name: Local prototype checks
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: reference
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run JavaScript and loopback checks
+        run: timeout -k 2s 30s node --test test.mjs context.test.mjs compare.mjs private.test.mjs local-check.mjs
+      - name: Run Python state checks
+        run: timeout -k 2s 30s python3 -B test_server.py
