@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>ASK/1 · Local rules</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#171b2b;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;letter-spacing:-.015em}
+main{max-width:1070px;width:91%;margin:auto;padding-bottom:38px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:22px 0;border-bottom:1px solid #dde0eb}header b{font-size:28px;letter-spacing:-.085em}header b span{color:#8b90a3;font-weight:400;padding:0 8px}
+small,.tag{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.065em;text-transform:uppercase}header small{color:#48546f}h1{font-size:clamp(40px,6.3vw,75px);font-weight:530;line-height:1.02;letter-spacing:-.065em;margin:43px 0 17px}h1 span{color:#3546d9}p{margin:0;color:#526078}h1+p{max-width:710px;font-size:18px;line-height:1.48}
+.grid{display:grid;grid-template-columns:1fr .9fr;gap:15px;margin-top:34px}section{padding:clamp(20px,3vw,35px);border-radius:23px;min-width:0;background:white;border:1px solid #dfe1ed}.tag{color:#3546d9}h2{font-size:24px;letter-spacing:-.045em;font-weight:550;margin:11px 0 8px}.form{padding-top:10px}label{display:block;margin-top:16px}output{color:#3446d9;font-size:22px;letter-spacing:-.035em; font-weight:580}input{width:100%;accent-color:#3546d9;cursor:pointer;margin:12px 0;display:block}.result{margin-top:22px;background:#eef2ff;color:#142578;border-radius:14px;padding:17px;min-height:114px}#summary{font-weight:600;font-size:19px}#what{margin-top:5px;color:#344679;font-size:15px}
+.dark{background:#171e35;color:white;border-color:#171e35}.dark .tag{color:#8ff3cc}.dark p{color:#bcc7de}.dark h2{margin-bottom:14px}.wire{padding:16px 0;border-top:1px solid #343d56;margin-top:21px}.wire b{font-size:14px;display:block;margin-bottom:8px;color:#a8b8ee;font-weight:500}.wire code{font:14px/1.6 ui-monospace,monospace;color:#fff}.wire+.wire{margin:0}#kept{color:#99f0ce;font-weight:500}.pill{font-size:13px;color:#93edc7;background:#233c48;padding:5px 11px;border-radius:20px;display:inline-block}footer{color:#58657d;align-items:flex-start;font-size:13px;padding-top:18px}footer span{max-width:690px}button{cursor:pointer;border:none;background:transparent;font:inherit;color:#3546d9;white-space:nowrap;padding:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header small{font-size:9px}header b{font-size:22px}h1{margin-top:30px}h1+p{font-size:16px}footer{flex-wrap:wrap}}
+</style></head>
+<body><main>
+<header><b>enso<span>/</span>ASK/1 Local rules</b><small>Offline demo · Draft 0.2</small></header>
+<h1>Personal answers.<br><span>Private questions.</span></h1>
+<p>A company publishes its pricing rules once. Your assistant applies them to your situation. Change your team size or budget and watch what the company learns.</p>
+<div class="grid"><section>
+<div class="tag">On your device</div><h2>Which plan fits our team?</h2>
+<div class="form">
+<label for="seats"><span class="row">Team size <output for="seats" id="size">12 people</output></span></label><input type="range" id="seats" min="1" max="50" value="12">
+<label for="budget"><span class="row">Monthly budget <output for="budget" id="money">$250</output></span></label><input type="range" id="budget" min="0" max="1200" value="250" step="10">
+</div>
+<div class="result" aria-live="polite"><div id="summary"></div><p id="what"></p></div>
+</section><section class="dark">
+<div class="tag">At the company</div><h2>One public request</h2>
+<p>Every team asks for the same table. Your assistant can then check any number of scenarios offline.</p>
+<div class="wire"><b>What a live client would ask</b><code>Show the public monthly pricing rules.</code></div>
+<div class="wire"><b>What the business publishes</b><code>Starter · 1 to 10 seats · $10 each<br>Team · 11 to 50 seats · $20 each</code></div>
+<div class="wire"><b>Private inputs sent to the business</b><div id="kept">None</div></div>
+<span class="pill">No network calls in this demo</span>
+</section></div>
+<footer><span>Fictional prices in USD. This page includes the public table. A live service could see the request and network metadata. A purchase requires a separate quote and approval.</span><button id="reset">Reset example ↺</button></footer>
+</main>
+<script>
+// Evaluate public, declarative rates entirely on the user's device.
+// Inputs are integer units and cents. Only the matched band affects the price.
+function evaluate(table, count, budgetCents) {
+  function check(ok) {
+    if (!ok) throw new TypeError('Invalid rate table or local input');
+  }
+  function record(obj, fields) {
+    check(obj !== null && typeof obj === 'object' &&
+      [Object.prototype, null].includes(Object.getPrototypeOf(obj)) &&
+      Reflect.ownKeys(obj).length === fields.length &&
+      fields.every(key => Object.getOwnPropertyDescriptor(obj, key)?.enumerable &&
+        Object.hasOwn(Object.getOwnPropertyDescriptor(obj, key), 'value')));
+  }
+  function integer(value, min, max) {
+    check(Number.isSafeInteger(value) && min <= value && value <= max);
+  }
+
+  record(table, ['v', 'currency', 'period', 'bands']);
+  const {v, currency, period, bands} = table;
+  check(v === 1 && currency === 'USD' && period === 'month' && Array.isArray(bands));
+  integer(bands.length, 1, 32);
+  check(Reflect.ownKeys(bands).length === bands.length + 1);
+  integer(count, 1, 100000);
+  integer(budgetCents, 0, 1e9);
+  let next = 1;
+  let match;
+  for (let i = 0; i < bands.length; i++) {
+    const band = Object.getOwnPropertyDescriptor(bands, i)?.value;
+    record(band, ['from', 'to', 'label', 'unitCents']);
+    const {from, to, label, unitCents} = band;
+    check(from === next);
+    integer(to, from, 100000);
+    integer(unitCents, 0, 1e8);
+    check(typeof label === 'string' && label.length <= 50 &&
+      /^[A-Za-z][A-Za-z0-9 -]*$/.test(label) && label.trim() === label);
+    if (count >= from && count <= to) match = {label, unitCents};
+    next = to + 1;
+  }
+  check(match !== undefined);
+  const totalCents = count * match.unitCents;
+  const remainingCents = budgetCents - totalCents;
+  return {label: match.label, totalCents, fits: remainingCents >= 0, remainingCents};
+}
+
+const rules={"v": 1, "currency": "USD", "period": "month", "bands": [{"from": 1, "to": 10, "label": "Starter", "unitCents": 1000}, {"from": 11, "to": 50, "label": "Team", "unitCents": 2000}]};
+const el=id=>document.getElementById(id);
+const fmt=cents=>'$'+(cents/100).toLocaleString('en-US');
+function refresh(){
+ const n=Number(el('seats').value),limit=100*Number(el('budget').value);
+ const r=evaluate(rules,n,limit);
+ el('size').textContent=n+(n===1?' person':' people');
+ el('money').textContent=fmt(limit);
+ el('summary').textContent=r.label+' costs '+fmt(r.totalCents)+' per month.';
+ const next=n<50?evaluate(rules,n+1,limit):null;
+ let note=r.fits?(r.remainingCents?fmt(r.remainingCents)+' under budget.':'Exactly on budget.'):fmt(-r.remainingCents)+' over budget.';
+ if(next && r.fits && !next.fits)note+=' One more seat would put you '+fmt(-next.remainingCents)+' over budget.';
+ else if(next && next.label!==r.label)note+=' At '+(n+1)+' seats, '+next.label+' would cost '+fmt(next.totalCents)+'.';
+ else if(!r.fits){let k=n-1;while(k>0&&!evaluate(rules,k,limit).fits)k--;note+=k?' Your budget covers up to '+k+(k===1?' seat.':' seats.'):' No plan fits this budget.'}
+ else if(next)note+=' One more seat would bring the total to '+fmt(next.totalCents)+'.';
+ else note+=' Above 50 seats, request a custom quote.';
+ el('what').textContent=note;
+}
+el('seats').oninput=el('budget').oninput=refresh;
+el('reset').onclick=()=>{el('seats').value=12;el('budget').value=250;refresh()};
+refresh();
+</script></body></html>

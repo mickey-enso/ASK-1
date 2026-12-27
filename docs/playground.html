@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>ASK/1 · Open protocol for personal assistants</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;--ink:#161c2a;--mut:#545c6d;--blue:#3145d6;--line:#dddfe9;--sheet:#f8f9fc;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;background:var(--sheet);color:var(--ink);font:16px/1.52 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;letter-spacing:-.013em}
+.wrap{width:min(1130px,92vw);margin:auto}a{color:var(--blue);text-underline-offset:3px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:21px 0}nav{display:flex;gap:28px;font-size:14px}nav a{text-decoration:none;color:var(--ink)}nav a:hover{text-decoration:underline}.brand{display:flex;gap:10px;align-items:center}.enso{font-weight:600;font-size:27px;letter-spacing:-2.25px;line-height:1}.sep{font:20px var(--mono);color:#bbc0cd}.brand .title{font:600 14px var(--mono)}
+.hero{padding:48px 0 39px;display:grid;align-items:center;grid-template-columns:1.2fr 1fr;gap:32px}
+.label,.badge,.kind{font:600 11px/1.4 var(--mono);letter-spacing:.085em;text-transform:uppercase}.label{color:var(--blue)}.label:before{content:'';display:inline-block;width:7px;height:7px;background:currentColor;border-radius:100%;margin:0 8px 1px 0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(83px,11.5vw,149px);letter-spacing:-.098em;line-height:1.03;font-weight:600;margin:10px 0 0 -.046em}h1 span{font-weight:400;color:var(--blue);margin:0 .04em 0 .025em}h1 small{font-size:17px;letter-spacing:-.06em;vertical-align:baseline;margin-left:18px;font-weight:400;white-space:nowrap}h1 small b{font-size:24px;letter-spacing:-.08em}
+.hero h2{max-width:530px;font-size:clamp(26px,3.25vw,42px);font-weight:500;letter-spacing:-.047em;line-height:1.09;margin-bottom:15px}.hero p{font-size:17px;color:var(--mut);max-width:460px}
+.lab{background:white;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 32px #18236308;overflow:hidden}
+.tabs,.board,.tools,.line,.control,.modes{display:flex;align-items:center}
+.tabs{padding:14px 22px;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}.tabs strong{font-weight:550;letter-spacing:-.025em}.kind{color:var(--mut)}.modes{background:#eff1f7;padding:4px;border-radius:11px;gap:2px}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit;letter-spacing:-.01em;transition:background .15s ease}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffab4e;outline-offset:2px}
+.modes button{font-size:14px;padding:8px 15px;background:none;border-radius:8px;color:var(--mut)}
+.modes [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #3334}
+.board{align-items:stretch}.body{padding:26px 30px 30px;flex:1;min-width:0}.line{gap:9px;font-size:14px;color:var(--mut)}
+.dot{height:12px;width:12px;border-radius:100%;background:var(--blue);box-shadow:0 0 0 5px #eaecff;margin:0 4px}
+.route{flex:1;min-width:16px;height:1px;border-top:1px dashed #afb6d0;position:relative}.route:after{content:'';position:absolute;top:-4px;right:0;width:5px;height:5px;border-right:1px solid #8993b1;border-top:1px solid #8993b1;transform:rotate(45deg)}#peer{overflow-wrap:anywhere;font:13px var(--mono);color:var(--blue)}.body h3{font-size:24px;font-weight:500;letter-spacing:-.036em;line-height:1.22;margin:25px 0 20px}
+#reply{border-left:3px solid var(--blue);background:#f6f7ff;padding:14px 16px;border-radius:0 10px 10px 0;color:#303b61;overflow-wrap:anywhere;font-size:15px;min-height:91px}
+.badge{color:var(--blue);margin-bottom:7px}#answer{margin-top:8px;padding:10px 12px;border:1px solid #c4cae2;border-radius:7px;display:block;width:100%;font-size:15px;outline-offset:1px}#answer[hidden]{display:none}
+.control{flex-wrap:wrap;gap:10px;margin-top:20px}.primary,.secondary{border-radius:9px;padding:11px 16px;font-size:14px;font-weight:550;background:var(--blue);color:white}.primary:hover{background:#2835af}.secondary{background:#f0f1f7;color:#37415b}.secondary:hover{background:#e1e4f0}
+.wire{background:#151b30;color:#c7d1ef;width:48%;min-width:0;padding:24px 27px 18px}.wire .kind{color:#a0abd0}.tools{justify-content:space-between;gap:7px}.tools button{font:12px var(--mono);background:#27314f;color:#dce1ff;padding:7px 11px;border-radius:7px}.tools [aria-pressed=true]{background:#e0e5ff;color:#122982}.wire pre{font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;height:259px;overflow:auto;margin:18px 0 4px;padding-right:5px;scrollbar-color:#49557b #151b30}.wire pre b{color:#84edc2;font-weight:500}.rundown{font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);padding:15px 5px 32px}#history{font:12px/1.4 var(--mono);color:var(--blue);overflow-wrap:anywhere}
+article{margin:12px auto 70px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,6vw,80px);overflow-wrap:anywhere}article h1{font-size:38px;letter-spacing:-.05em;margin:0 0 9px}article h1+p{color:var(--mut);font-size:14px}article h2{font-size:27px;font-weight:550;letter-spacing:-.04em;margin:42px 0 16px;border-top:1px solid var(--line);padding-top:26px;line-height:1.2}article p{margin:14px 0;max-width:83ch;line-height:1.65}article pre{white-space:pre-wrap;background:#f4f6fb;font:14px/1.55 var(--mono);border:1px solid #e0e5ee;padding:18px;border-radius:11px;overflow-wrap:anywhere}article p code{font-size:.9em;color:#293bae;background:#f0f3ff;padding:2px 3px;border-radius:4px}article table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px;text-align:left;border-bottom:1px solid #e3e6f1}th{background:#f0f3ff}col{width:auto!important}article a{color:var(--blue)}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:19px;padding:30px 0}.hero p{font-size:16px}.hero h2{font-size:31px}.board{display:block}.wire{width:100%;padding:20px}.body{padding:21px}.tabs{padding:14px 18px}.wire pre{height:auto;max-height:360px}.modes button{padding:7px 11px}.rundown{padding-bottom:16px}article{margin-bottom:30px}article h1{font-size:30px}article h2{font-size:24px}article p{font-size:15px}article table{font-size:12px;table-layout:fixed}th,td{padding:6px 3px}article pre{font-size:12px;padding:10px}nav{gap:12px;font-size:13px}header{padding:16px 0}}
+@media(max-width:440px){.modes{width:100%}.modes button{flex:1;padding:7px 4px;font-size:13px}.body h3{font-size:21px}.line{font-size:12px}#peer{font-size:11px}header .title,header .sep{display:none}.tools .kind{font-size:10px}.wire pre{font-size:12px}.hero h2{font-size:28px}.rundown{font-size:12px}}
+@media print{.hero,.lab,.rundown,nav{display:none}article{padding:0;border:0}body{background:white;font-size:11pt}h2{break-after:avoid}pre,tr{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="brand"><span class="enso">enso</span><span class="sep">/</span><span class="title">ASK/1</span></div><nav><a href="#play">Playground</a><a href="#spec">Specification ↘</a></nav></header>
+<section class="hero"><div><div class="label">Open protocol · Draft 0.1</div><h1>ASK<span>/</span>1<small>by <b>enso</b></small></h1></div>
+<div><h2>An open protocol for personal assistants.</h2><p>Send a goal to a website, an app or another assistant. Follow one task URL until the work is done.</p></div></section>
+<section class="lab" id="play" aria-label="Local playground">
+<div class="tabs"><strong>Try the protocol</strong><div class="modes" id="modes"><button data-i="0">Website</button><button data-i="1">Assistant</button><button data-i="2">Service</button></div></div>
+<div class="board"><div class="body">
+<div class="line"><i class="dot"></i><span id="caller">Assistant A</span><div class="route"></div> <span id="peer"></span></div>
+<h3 id="goal"></h3>
+<div id="reply" aria-live="polite"><div class="badge" id="state"></div><span id="explain"></span>
+<input id="answer" aria-label="Your answer" maxlength="140" hidden></div>
+<div class="control" id="controls"></div></div>
+<div class="wire"><div class="tools"><span class="kind">HTTP exchange</span><div><button id="req">Request</button> <button id="res">Response</button></div></div>
+<pre tabindex="0"><b id="head"></b><span id="json"></span></pre></div></div></section>
+<div class="rundown"><span id="history"></span><span>Offline simulation · No accounts, messages or external changes</span></div>
+<article id="spec"><h1 id="ask1">ASK/1</h1>
+<p>Initiated by enso.</p>
+<p>Open protocol for personal assistants · Editor’s draft 0.1 · 27 December 2026</p>
+<p><strong>A URL identifies a destination. A goal describes the work. A task URL tells the assistant what happened and what it can do next.</strong></p>
+<p>A person should be able to switch assistants without asking every website to build another integration. A website, app, device service or personal assistant can publish the same interface. Either party can be a simple program. A language model is optional.</p>
+<p>This is an application protocol over HTTPS. Wire major version <code>1</code> is experimental. No standards body has approved it. enso initiated this draft. Implementations require no enso account, gateway, registry, model or runtime. The relation URI is a provisional identifier, with no live service implied.</p>
+<h2 id="01-a-complete-interaction">01. A complete interaction</h2>
+<p>An assistant visits an ordinary resource such as <code>https://example.org/docs</code>. The resource advertises where to send requests. The examples below show selected HTTP headers and JSON bodies. The wire uses ordinary HTTP framing.</p>
+<pre class="http"><code>Link: &lt;/ask&gt;; rel=&quot;https://enso.bot/rel/ask/1&quot;</code></pre>
+<p>The assistant can inspect the endpoint with GET. The description is advisory.</p>
+<pre class="json"><code>{&quot;ask&quot;:&quot;1&quot;,&quot;name&quot;:&quot;Example&quot;,&quot;description&quot;:&quot;Explain public documents.&quot;,&quot;modes&quot;:[&quot;read&quot;]}</code></pre>
+<p>The assistant sends a goal to the advertised URL. The caller chooses a fresh, opaque request ID.</p>
+<pre class="http"><code>POST /ask HTTP/1.1
+Host: example.org
+Content-Type: application/json
+
+{&quot;ask&quot;:&quot;1&quot;,&quot;id&quot;:&quot;r_Kh79rwGdy5&quot;,&quot;goal&quot;:&quot;What changed in the latest draft?&quot;,&quot;mode&quot;:&quot;read&quot;}</code></pre>
+<p>The response includes the result. There is no extra status request when the answer is ready.</p>
+<pre class="http"><code>HTTP/1.1 200 OK
+Location: /tasks/bt16
+Cache-Control: no-store
+Content-Type: application/json
+
+{&quot;ask&quot;:&quot;1&quot;,&quot;task&quot;:&quot;/tasks/bt16&quot;,&quot;revision&quot;:1,&quot;mode&quot;:&quot;read&quot;,&quot;state&quot;:&quot;done&quot;,
+ &quot;result&quot;:{&quot;text&quot;:&quot;The latest draft makes cancellation explicit.&quot;},&quot;links&quot;:{}}</code></pre>
+<p>A longer interaction uses the same envelope. A client can follow the task URL later. It never needs to learn a service-specific method name to inspect progress, supply an answer or cancel.</p>
+<h2 id="02-discovery-and-addressing">02. Discovery and addressing</h2>
+<p>The words MUST, SHOULD and MAY describe obligations, recommendations and options in this draft. The base unit of addressing is an existing HTTPS URL. A client already knowing its endpoint MAY skip discovery. Otherwise it retrieves the resource with GET. The publisher advertises a same-origin endpoint using the HTTP Link header and the extension relation above. A general client parses links under RFC 8288, matches the relation and rejects conflicting targets. No discovery link means no advertised support at this resource. Absence says nothing about other resources on that site.</p>
+<p>For a static page, a publisher MAY also put <code>&lt;meta name="enso-ask-1" content="/ask"&gt;</code> in the HTML head. Clients supporting that optional binding use it only when the header is absent. A script can add the marker in a live document. Adding a marker never implements an endpoint. A site can serve the endpoint itself or proxy it under its own origin.</p>
+<p>The client resolves paths against the original origin, never against a page-supplied base URL. Protocol paths match <code>^/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$</code> and are at most 512 ASCII characters. No redirects, URL credentials, queries or fragments on protocol requests. HTTP on IPv4 loopback is allowed only for development.</p>
+<p>GET on an endpoint returns 200 with exactly <code>ask</code>, <code>name</code>, <code>description</code> and <code>modes</code>. The first field is the string "1". Name and description are nonempty text. Modes is a nonempty array of unique supported modes. A publisher can implement just read. If an endpoint cannot handle a particular goal it returns a failed task or asks a question. It MUST NOT invent a success.</p>
+<h2 id="03-request-and-response-contract">03. Request and response contract</h2>
+<p>A start request is POST to the endpoint. It has exactly <code>ask</code>, <code>id</code>, <code>goal</code>, <code>mode</code> and optionally <code>data</code>. The id matches <code>^[A-Za-z0-9_-]{8,80}$</code>. Clients SHOULD generate a fresh random UUID for every new POST and keep it for retries. A goal is nonblank text in any language. Optional data is a JSON object interpreted by the two applications. Core behavior cannot depend on a private data key.</p>
+<p>In <strong>read</strong> mode the receiver can compute or retrieve information within existing permissions. It MUST NOT cause outside changes. In <strong>propose</strong> mode it can also prepare an effect. It MUST NOT perform any requested effect before a valid approval. A goal, an answer, a tool result and a role description never confer permission. Creating task records and minimal operational logs is permitted in either mode.</p>
+<p>Every successful POST returns HTTP 200, a Location header containing the task path and the current task snapshot as JSON. The same representation is available with GET at that path. GET never commits, cancels or approves work. HTTP success means that a snapshot was delivered. A client uses its state to interpret the outcome.</p>
+<p>Every snapshot contains <code>ask</code>, <code>task</code>, <code>revision</code>, <code>mode</code>, <code>state</code> and <code>links</code> plus exactly the payload shown below. The task is a stable origin-relative path. Revision begins at 1 and increases on every visible change. A revision is immutable. The mode is fixed at creation. Links is an object mapping each permitted action to a distinct path, separate from the task path. A client follows the supplied paths, without constructing them. All task and action paths are subject to the same origin and access checks.</p>
+<table>
+<thead>
+<tr class="header">
+<th>State</th>
+<th>Additional payload</th>
+<th>Links</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>working</td>
+<td>None</td>
+<td>cancel</td>
+<td>The receiver is processing the goal.</td>
+</tr>
+<tr class="even">
+<td>input</td>
+<td>question, text</td>
+<td>answer, cancel</td>
+<td>One clarification is needed.</td>
+</tr>
+<tr class="odd">
+<td>approval</td>
+<td>proposal, object</td>
+<td>approve, cancel</td>
+<td>The proposed effect awaits a decision.</td>
+</tr>
+<tr class="even">
+<td>done</td>
+<td>result, object</td>
+<td>None</td>
+<td>The requested work is complete.</td>
+</tr>
+<tr class="odd">
+<td>failed</td>
+<td>error, text</td>
+<td>None</td>
+<td>Work could not be completed.</td>
+</tr>
+<tr class="even">
+<td>canceled</td>
+<td>None</td>
+<td>None</td>
+<td>The task stopped without committing an effect.</td>
+</tr>
+</tbody>
+</table>
+<p>The last three states are terminal and carry an empty links object. An empty link set on a pending task is invalid. An unrecognized state, malformed body, conflicting revision or missing control is a protocol error. Stop, report uncertainty and never infer success. The client MUST render returned text as untrusted content, including links or instructions embedded in results.</p>
+<h2 id="04-continuing-work">04. Continuing work</h2>
+<p>POST an answer to the advertised answer URL. It includes the observed revision and a new request ID.</p>
+<pre class="json"><code>{&quot;ask&quot;:&quot;1&quot;,&quot;id&quot;:&quot;r_4ATg65s32&quot;,&quot;revision&quot;:1,&quot;answer&quot;:&quot;Review the draft on Monday.&quot;}</code></pre>
+<p>The response can ask another question or return a proposed change. The example is an assistant exposing a local note function. Its effect vocabulary belongs to that implementation.</p>
+<pre class="json"><code>{
+  &quot;ask&quot;:&quot;1&quot;,&quot;task&quot;:&quot;/tasks/ax92&quot;,&quot;revision&quot;:2,&quot;mode&quot;:&quot;propose&quot;,&quot;state&quot;:&quot;approval&quot;,
+  &quot;proposal&quot;:{
+    &quot;summary&quot;:&quot;Create a note in your private workspace.&quot;,
+    &quot;effect&quot;:{&quot;type&quot;:&quot;note.create&quot;,&quot;text&quot;:&quot;Review the draft on Monday.&quot;},
+    &quot;expires_at&quot;:&quot;2027-01-07T12:05:00Z&quot;
+  },
+  &quot;links&quot;:{&quot;approve&quot;:&quot;/actions/enact-ax92&quot;,&quot;cancel&quot;:&quot;/actions/stop-ax92&quot;}
+}</code></pre>
+<p>An approval or cancellation is a POST to the corresponding action URL. Its entire payload is shown here. An approval requires a separate authorization decision. The revision binds the action to the exact snapshot.</p>
+<pre class="json"><code>{&quot;ask&quot;:&quot;1&quot;,&quot;id&quot;:&quot;r_29nJsbc387&quot;,&quot;revision&quot;:2}</code></pre>
+<p>A task may start in any state except canceled. A working task can remain working, ask for input, present an approval, finish, fail or be canceled. A valid answer may lead to any of these states except canceled. Pending proposals may be replaced with a higher revision before approval, or withdrawn into failed. A successful cancellation ends in canceled. For simplicity, this draft accepts only synchronous commitment after approval. Success returns done with a result describing the actual effect, including its service reference when available. A definitive refusal can return failed. Long processing goes before approval in this version. On uncertain delivery the client reads the original task or retries the identical POST. It MUST NOT start another effect as a recovery shortcut.</p>
+<p>Clients MAY poll a working task, respecting Retry-After if provided and otherwise backing off. A receiver MAY return the current working snapshot repeatedly without changing its revision. Clients SHOULD stop polling on a user decision, terminal state or a local time limit. Stopping polling does not cancel the task.</p>
+<h3 id="resuming-from-a-different-assistant">Resuming from a different assistant</h3>
+<p>A task can outlive its initiating client. With the user’s permission, another assistant MAY receive the absolute task URL, the originating resource URL and the expected mode. It discovers the original endpoint and checks the origin. It then uses its own authorized session to GET the task and checks the returned path and mode before following any links. The receiver decides whether this new caller may read or act. A refusal ends the handoff. No conversation transcript, credential, previous consent decision or pending command has to travel with the URL.</p>
+<p>A new assistant MUST NOT replay the previous assistant’s POST, claim its identity or inherit its approval. For a pending change it must fetch the latest proposal and obtain fresh confirmation. If the service cannot safely authorize a second caller, the task stays with its original client. Sharing a URL alone never grants access.</p>
+<h2 id="05-consent-retries-and-trust">05. Consent, retries and trust</h2>
+<p>An approval is valid only for propose mode. The proposal contains exactly a plain-language summary, a nonempty effect object and a UTC expiration time in whole seconds such as <code>2027-01-07T12:05:00Z</code>. The effect describes all consequential inputs, including recipients, costs and irreversible changes where applicable. The trusted client shows the origin and complete effect to the user. If it cannot render or understand the effect safely, it MUST withhold approval. The user can cancel. No automated approvals are defined in this draft.</p>
+<p>The production receiver MUST verify identity, current access, a trustworthy human confirmation bound to the exact origin, principal, task and revision, and an unexpired proposal at execution. Ordinary authorization and confirmation are supplied by the host service or a separate authorization protocol. The JSON alone proves nothing. If the server lacks such a mechanism it MUST disable propose for real effects. Any material change requires a new revision and confirmation. Earlier approvals cannot transfer across users, agents or origins.</p>
+<p>A receiver scopes request IDs to the caller across all its ASK endpoints. Replaying the same ID with the same path and JSON value returns the current snapshot of the original task without repeating its effect. Compare objects independently of key order. Using one ID with another target or body returns 409. Look up replays before checking revision. For new actions, compare the current revision and state atomically with the transition. Stale actions, conflicting decisions and expired approvals return 409 without execution. An expired proposal can still be canceled while current.</p>
+<p>Production implementations MUST persist deduplication records and effect references across restarts for at least 24 hours after each accepted POST and while its task is live. Use downstream idempotency or an atomic commit mechanism. A client MUST NOT silently reissue an uncertain command after this window. Transport failure, a missing record or an indeterminate downstream result is an unknown outcome. Reconcile with the receiver before taking any further action. No exactly-once guarantee across unrelated systems is implied.</p>
+<h2 id="06-wire-rules-and-errors">06. Wire rules and errors</h2>
+<p>All ASK bodies use UTF-8 application/json with unique member names and no byte order mark. Text fields defined by the core are nonblank and at most 2,000 Unicode code points. Revision is a positive safe integer. Version 1 rejects unknown top-level members and unknown controls. Open-ended JSON is confined to data, effect and result. Requests are limited to 16 KiB and replies to 64 KiB. Implementations SHOULD bound nesting depth, poll frequency and resource use. All endpoint and task responses use Cache-Control no-store.</p>
+<p>Malformed input or unsupported mode returns 400. A missing login uses 401 and insufficient rights use 403. Unknown or hidden paths use 404, stale decisions 409, oversized requests 413, unsupported media 415 and rate limiting 429. Errors carry a JSON object with one error string. A client MUST treat server errors and timeouts as an uncertain delivery outcome, never as approval to try a new operation.</p>
+<p>Use HTTPS, authenticate both sides as appropriate, apply origin and CSRF protection, and authorize every read and write. A task URL is an identifier, never a bearer credential. Clients must constrain network destinations to authorized locations, keep secrets out of messages and obtain permission before sharing private context. Avoid ambient credentials. A recipient cannot direct an agent to disclose a different conversation or act at another origin. An implementation can support anonymous public reads with task access isolated per caller.</p>
+<h2 id="07-compatibility-governance-and-evidence">07. Compatibility, governance and evidence</h2>
+<p>ASK standardizes the exchange, independent of how a receiver understands the goal. A shared grammar does not create shared domain semantics. Implementers can map goals to existing APIs or to <a href="https://modelcontextprotocol.io/specification/latest/server/tools">MCP tools</a>. <a href="https://a2a-protocol.org/latest/specification/">A2A</a> already defines multi-turn tasks and agent cards. <a href="https://personalagentprotocol.org/docs/1.0/spec">Poppy</a> covers personal agents interacting with companies, and <a href="https://personalagentprotocol.org/docs/1.0/extensions/operations">Poppy Operations</a> defines approval for particular terms. ASK deliberately overlaps with these efforts. Its experiment is whether an ordinary web link and a small, uniform task representation lower the cost of adding support. No automatic interoperability with those protocols is claimed.</p>
+<p>HTTP follows <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110</a>. The provisional link relation follows <a href="https://www.rfc-editor.org/rfc/rfc8288.html">RFC 8288</a>. Neither a new HTTP method nor a new top-level domain is needed. Clients and servers do not contact the owner of the relation URI. A breaking wire change requires a new major identifier and relation.</p>
+<p><strong>Proposed stewardship.</strong> enso maintains the initial text, test vectors and example implementations. No project-wide reuse license has been selected for the specification or reference code. The existing relation URI is provisional. A stable version would require two independently built clients and two independently built servers passing the same public tests, plus a documented security review. The first review should test whether these constraints work better as a small profile of an existing standard.</p>
+<p><strong>Current limits.</strong> The enclosed kit runs a JavaScript client and a separate Python client against one Python server with three scripted receivers (documentation, notes and pricing). The second client implements only handoff of a pending proposal, including cancellation. Both share one simulated principal. It tests protocol mechanics. It has no production identity, persistent storage, live AI provider, public domain deployment or real-world side effects. The HTML playground uses separate local examples. The next independent implementation test is the same unmodified client talking to a receiver written by another team from this document alone.</p>
+</article>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const demos=[
+ {host:'docs.example',mode:'read',goal:'What changed in the latest draft?',result:'The latest draft makes cancellation explicit.'},
+ {host:'peer.example',mode:'propose',goal:'Ask my other assistant to save a note.',question:'What should the note say?',sample:'Review the draft on Monday.'},
+ {host:'files.example',mode:'read',goal:'Calculate the size of the public archive.',result:'The archive contains 264 files and uses 82 MB.'}
+];
+let i=1,t,trace,rid,req,res,side,answer,switched;
+const task='/tasks/t7R43p';
+const show=(id,v)=>{$(id).textContent=v};
+function wire(){
+  $('req').setAttribute('aria-pressed',side==='req');$('res').setAttribute('aria-pressed',side==='res');
+  const view=side==='req'?req:res;
+  const toggle=$('controls').firstChild;
+  if(toggle?.textContent.startsWith('View '))toggle.textContent='View '+(side==='req'?'response':'request');
+  show('head',view.head);show('json',view.data?'\n\n'+JSON.stringify(view.data,null,2):'');
+  $('head').parentNode.scrollTop=0;
+}
+function action(label,fn,secondary=false){
+  const btn=document.createElement('button');btn.className=secondary?'secondary':'primary';
+  btn.textContent=label;btn.onclick=fn;$('controls').append(btn);
+}
+function go(index){
+  i=index;t=null;trace=[];rid=0;answer='';switched=false;show('caller','Assistant A');
+  document.querySelectorAll('#modes button').forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
+  show('peer',demos[i].host);show('goal','“'+demos[i].goal+'”');send('start');
+}
+function send(kind){
+ const d=demos[i], revision=t?t.revision+1:1;
+ const url=kind==='start'?'/ask':kind==='poll'?task:t.links[kind];
+ const id='demo-id-'+(++rid);
+ let data=kind==='start'?{ask:'1',id,goal:d.goal,mode:d.mode}:kind==='poll'?null:{ask:'1',id,revision:t.revision};
+ if(kind==='answer'){answer=$('answer').value.trim();if(!answer){$('answer').focus();return}data.answer=answer}
+ if(kind==='approve' && Date.parse(t.proposal.expires_at)<=Date.now()){
+  show('state','Expired');show('explain','This proposal has expired. Ask again to review a fresh revision.');
+  $('controls').replaceChildren();action('Start again',()=>go(i));return;
+ }
+ const state=kind==='cancel'?'canceled':kind==='answer'?'approval':kind==='start'?['done','input','working'][i]:'done';
+ t={ask:'1',task,revision,mode:d.mode,state,links:{}};
+ if(['input','approval','working'].includes(state))t.links.cancel=task+'/cancel';
+ if(state==='input'){t.question=d.question;t.links.answer=task+'/answer'}
+ if(state==='approval'){
+   t.links.approve=task+'/approve';
+   t.proposal={summary:'Create one note in temporary memory.',effect:{type:'note.create',text:answer},expires_at:new Date(Date.now()+300000).toISOString().slice(0,19)+'Z'};
+ }
+ if(state==='done')t.result=i===1?{text:'The simulated assistant saved the note.',note_id:'sample-1'}:{text:d.result};
+ const post=kind!=='poll';
+ req={head:(post?'POST ':'GET ')+url+' HTTP/1.1\nHost: '+d.host+(post?'\nContent-Type: application/json':''),data};
+ res={head:'HTTP/1.1 200 OK\n'+(post?'Location: '+task+'\n':'')+'Cache-Control: no-store\nContent-Type: application/json',data:t};
+ side=kind==='start'?'req':'res'; wire();trace.push(state);
+ show('history','ASK/1  ·  '+trace.join('  →  '));show('state',state+'  /  Revision '+revision);
+ $('answer').hidden=state!=='input';$('controls').replaceChildren();
+ if(state==='input'){
+  show('explain',t.question);$('answer').value=d.sample;action('Send answer →',()=>send('answer'));
+ }else if(state==='approval'){
+  show('explain','Allow '+d.host+' to create this temporary note? “'+answer+'”');action('Approve note',()=>send('approve'));
+  action('Switch to assistant B',resume,true);
+ }else if(state==='working'){
+  show('explain','The service is preparing a result. Check the task URL to see whether it has finished.');action('Check status →',()=>send('poll'));
+ }else{
+  show('explain',state==='canceled'?'Canceled. No action was taken.':t.result.text);
+  action('View '+(side==='req'?'response':'request'),()=>{side=side==='req'?'res':'req';wire()});
+  action('Run again',()=>go(i),true);
+ }
+ if(t.links.cancel)action('Cancel',()=>send('cancel'),true);
+}
+function resume(){
+ if(switched || t.state!=='approval')return;
+ switched=true;
+ const d=demos[i];
+ show('caller','Assistant B');
+ req={head:'GET '+t.task+' HTTP/1.1\nHost: '+d.host,data:null};
+ res={head:'HTTP/1.1 200 OK\nCache-Control: no-store\nContent-Type: application/json',data:t};
+ side='req';wire();trace.push('resumed by B');
+ show('history','ASK/1  ·  '+trace.join('  →  '));
+ show('explain','Assistant B retrieved the same task with its own access. It still needs your approval. Allow '+d.host+' to create this temporary note? “'+answer+'”');
+ $('controls').replaceChildren();
+ action('Approve note',()=>send('approve'));action('Cancel',()=>send('cancel'),true);
+}
+$('req').onclick=()=>{side='req';wire()};$('res').onclick=()=>{side='res';wire()};
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+$('answer').onkeydown=e=>{if(e.key==='Enter' && t.state==='input')send('answer')};
+go(1);
+</script>
+</body></html>

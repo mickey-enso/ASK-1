@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="ASK/1 is a draft protocol for personal assistants, initiated by enso. Explore a shared way to request work and calculate with public rules in private.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="__ICON__">
+<title>ASK/1 · An open protocol for personal assistants</title>
+<style>__CSS__</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap nav">
+  <a class="brand" href="#main" aria-label="ASK/1, initiated by enso"><img src="__LOGO__" alt="enso" width="96" height="26"><span class="brand-divider"></span><strong>ASK/1</strong></a>
+  <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#spec" class="nav-spec">Specification <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main id="main">
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="status-dot"></span> CORE DRAFT 0.1 · LOCAL 0.2</div>
+      <h1>The web,<br>ready for <span>your assistant.</span></h1>
+      <p class="hero-description">ASK/1 proposes a common language for personal assistants and digital services, with a way to use public business rules without disclosing every private detail.</p>
+      <div class="actions"><a class="button primary" href="#demo">Try the private-rule demo <span aria-hidden="true">↗</span></a><a class="button outline" href="#spec">Read the draft <span aria-hidden="true">↓</span></a></div>
+      <p class="micro">Initiated by enso · Experimental local prototype</p>
+    </div>
+    <div class="hero-visual" aria-label="Illustration of an assistant requesting public business rules and computing a private answer">
+      <div class="exchange">
+        <div class="exchange-header"><span>THE EXCHANGE</span><span class="live-label"><i></i> ILLUSTRATION</span></div>
+        <div class="publisher">
+          <div class="node-icon window-icon"><i></i><i></i><i></i></div>
+          <div><div class="node-title">A digital service</div><div class="small">Publishes rules and capabilities</div></div>
+          <span class="node-badge">PUBLIC</span>
+        </div>
+        <div class="exchange-line"><span class="direction">↓</span><code> ASK/1 · public rule table</code></div>
+        <div class="private-node">
+          <div class="private-title"><img src="__ICON__" alt="" width="39" height="39"><div><strong>Your assistant</strong><span>Local evaluation</span></div><span class="lock" aria-label="Private">◇</span></div>
+          <div class="query">“Will this fit my budget?”</div>
+          <div class="private-details"><span>Team size <b>12</b></span><span>Budget <b>$250</b></span></div>
+          <div class="node-result"><span><b>Team plan</b><br>Within budget by $10</span><strong>$240<small>/mo</small></strong></div>
+        </div>
+        <div class="visual-note"><span class="green-dot"></span> Private inputs remain in this example.</div>
+      </div>
+    </div>
+  </section>
+  <section id="how" class="wrap how">
+    <div class="section-top"><p class="eyebrow">THE PROTOCOL</p><h2>One goal. One task URL.</h2><p>Discover services through ordinary web links and follow the same task until the result is ready.</p></div>
+    <div class="steps">
+      <article><div class="step-icon">↗</div><h3>Discover</h3><p>A website advertises an ASK/1 endpoint. The assistant reads its supported modes.</p></article>
+      <article><div class="step-icon">→</div><h3>Ask</h3><p>Send a goal in JSON. Receive a task with a result, a question or a proposed change.</p></article>
+      <article><div class="step-icon">↺</div><h3>Continue</h3><p>Poll, clarify, cancel or approve a specific revision. A separately authorized client can retrieve a task.</p></article>
+    </div>
+  </section>
+  <section id="demo" class="demo-section">
+    <div class="wrap">
+      <div class="section-top demo-intro"><p class="eyebrow">ASK/1 · LOCAL RULES EXPERIMENT</p><h2>Personal answers.<br><span>Private questions.</span></h2><p>Explore a fictional software plan. Change your team size and budget. The calculator uses a public table already embedded in this page.</p></div>
+      <div class="lab">
+        <div class="lab-head"><strong><span class="green-dot"></span> Offline interactive demo</strong><button type="button" id="reset">Reset example ↺</button></div>
+        <div class="lab-grid">
+          <div class="local-panel">
+            <div class="panel-label">YOUR ASSISTANT <span class="tag local">LOCAL</span></div>
+            <h3>Which plan fits our team?</h3>
+            <div class="field"><label for="seats">Team size <output id="size" for="seats">12 people</output></label><input id="seats" type="range" min="1" max="50" value="12" step="1"><div class="range-labels"><span>1 person</span><span>50 people</span></div></div>
+            <div class="field"><label for="budget">Monthly budget <output id="money" for="budget">$250</output></label><input id="budget" type="range" min="0" max="1200" value="250" step="10"><div class="range-labels"><span>$0</span><span>$1,200</span></div></div>
+            <div class="quote" aria-live="polite">
+              <div class="quote-row"><div><span class="mono tiny">ESTIMATED PLAN</span><h4 id="plan">Team</h4></div><div id="price" class="price">$240 <small>/mo</small></div></div>
+              <div class="fit-line"><span id="fit">Within budget</span><strong id="difference">$10 left</strong></div>
+              <p id="scenario">One more seat would put you $10 over budget.</p>
+            </div>
+            <noscript><p>Enable JavaScript to change the sample values. The initial estimate uses 12 seats and a $250 budget.</p></noscript>
+          </div>
+          <div class="public-panel">
+            <div class="panel-label">THE SERVICE <span class="tag">PUBLIC</span></div>
+            <h3>One published rate table.</h3><p>These fictional rules are identical for every assistant in this example.</p>
+            <table class="rates"><thead><tr><th scope="col">Plan</th><th scope="col">Seats</th><th scope="col">Per seat / mo</th></tr></thead><tbody><tr id="starter-row"><td>Starter</td><td>1–10</td><td>$10</td></tr><tr id="team-row"><td>Team</td><td>11–50</td><td>$20</td></tr></tbody></table>
+            <div class="wire"><div class="wire-tabs" role="group" aria-label="Wire example"><button id="request-tab" aria-pressed="true" type="button">Request</button><button id="rules-tab" aria-pressed="false" type="button">Public rules</button></div><pre tabindex="0" id="wire-code">POST /plans/ask
+{
+  "ask": "1",
+  "id": "example_17",
+  "mode": "read",
+  "goal": "Show the public monthly pricing rules."
+}</pre></div>
+            <div class="no-data"><span><i class="green-dot"></i> Private fields transmitted</span><strong>0</strong></div>
+            <p class="fine">This page makes no network requests. A live public request can expose network metadata. A remote assistant may already know the private inputs.</p>
+          </div>
+        </div>
+        <div class="lab-foot">Fictional pricing, USD per month. A purchase would require current terms and separate authorization.</div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap developer" id="spec">
+    <div class="section-top"><p class="eyebrow">BUILD WITH ASK/1</p><h2>Small enough to implement.<br>Designed to evolve.</h2><p>Ordinary HTTPS, JSON and task URLs. The proposed core is independent of model, industry and vendor SDK. The local example runs on loopback with no dependency installation.</p></div>
+    <div class="developer-grid">
+      <article class="start-card"><h3>Run the prototype</h3><p>From a local copy of the repository, use Node.js 20+ and Python 3.10+ to run the demo or test suite.</p><pre>cd reference
+node demo.mjs
+node handoff.mjs
+node --test test.mjs context.test.mjs \
+  compare.mjs private.test.mjs local-check.mjs
+python3 -B test_server.py</pre><p class="fine">Three scripted receivers, one simulated user and a limited second client. No live provider integration.</p></article>
+      <article class="status-card"><h3>What remains to prove</h3><p>Private calculation works for the example table. Independent adoption, discovery of rule types, cross-provider authorization and production safety remain open.</p><p>ASK/1 intentionally overlaps with MCP, A2A and Poppy. It could evolve into a profile of an existing standard. The prototype does not establish compatibility or superiority.</p><p>No project-wide reuse license has been selected for the specification or reference code.</p></article>
+    </div>
+    <details id="core-draft"><summary>Read the core specification <span>+</span></summary><article class="spec-content">__SPEC__</article></details>
+    <details id="local-draft"><summary>Read the Local rules and context experiment <span>+</span></summary><article class="spec-content">__LOCAL__</article></details>
+  </section>
+</main>
+<footer class="wrap footer"><a class="brand" href="#main" aria-label="Back to top"><img src="__LOGO__" alt="enso" width="84" height="22"><span class="brand-divider"></span><strong>ASK/1</strong></a><span>Initiated by enso. Experimental draft.</span><a href="#main">Back to top ↑</a></footer>
+<script>__EVALUATOR__
+const rules=__RULES__;
+__JS__
+</script>
+</body>
+</html>

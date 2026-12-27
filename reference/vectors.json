@@ -1,0 +1,291 @@
+[
+  {
+    "case": "read result",
+    "valid": true,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "done",
+      "mode": "read",
+      "revision": 1,
+      "links": {},
+      "result": {
+        "text": "Complete."
+      }
+    }
+  },
+  {
+    "case": "work in progress",
+    "valid": true,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "working",
+      "mode": "read",
+      "revision": 1,
+      "links": {
+        "cancel": "/control/stop"
+      }
+    }
+  },
+  {
+    "case": "missing input",
+    "valid": true,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "input",
+      "mode": "propose",
+      "revision": 1,
+      "links": {
+        "cancel": "/control/stop",
+        "answer": "/control/reply"
+      },
+      "question": "What should the note say?"
+    }
+  },
+  {
+    "case": "review exact change",
+    "valid": true,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "approval",
+      "mode": "propose",
+      "revision": 2,
+      "links": {
+        "cancel": "/control/stop",
+        "approve": "/control/yes"
+      },
+      "proposal": {
+        "summary": "Save one private note.",
+        "effect": {
+          "type": "note.create",
+          "text": "Review draft."
+        },
+        "expires_at": "2030-01-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "case": "failed task",
+    "valid": true,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "failed",
+      "mode": "read",
+      "revision": 1,
+      "links": {},
+      "error": "unsupported_goal"
+    }
+  },
+  {
+    "case": "cancellation",
+    "valid": true,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "canceled",
+      "mode": "propose",
+      "revision": 3,
+      "links": {}
+    }
+  },
+  {
+    "case": "read mode cannot approve",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "approval",
+      "mode": "read",
+      "revision": 2,
+      "links": {
+        "cancel": "/control/stop",
+        "approve": "/control/yes"
+      },
+      "proposal": {
+        "summary": "Save one private note.",
+        "effect": {
+          "type": "note.create",
+          "text": "Review draft."
+        },
+        "expires_at": "2030-01-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "case": "approval cannot omit cancellation",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "approval",
+      "mode": "propose",
+      "revision": 2,
+      "links": {
+        "approve": "/control/yes"
+      },
+      "proposal": {
+        "summary": "Save one private note.",
+        "effect": {
+          "type": "note.create",
+          "text": "Review draft."
+        },
+        "expires_at": "2030-01-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "case": "control cannot leave origin",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "approval",
+      "mode": "propose",
+      "revision": 2,
+      "links": {
+        "cancel": "/control/stop",
+        "approve": "//other.example/approve"
+      },
+      "proposal": {
+        "summary": "Save one private note.",
+        "effect": {
+          "type": "note.create",
+          "text": "Review draft."
+        },
+        "expires_at": "2030-01-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "case": "no new controls on completed task",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "done",
+      "mode": "read",
+      "revision": 1,
+      "links": {
+        "cancel": "/control/stop"
+      },
+      "result": {
+        "text": "Complete."
+      }
+    }
+  },
+  {
+    "case": "unknown major version",
+    "valid": false,
+    "snapshot": {
+      "ask": "2",
+      "task": "/tasks/a1",
+      "state": "done",
+      "mode": "read",
+      "revision": 1,
+      "links": {},
+      "result": {
+        "text": "Complete."
+      }
+    }
+  },
+  {
+    "case": "unknown state",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "maybe",
+      "mode": "read",
+      "revision": 1,
+      "links": {},
+      "result": {
+        "text": "Complete."
+      }
+    }
+  },
+  {
+    "case": "two actions cannot share one URL",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "approval",
+      "mode": "propose",
+      "revision": 2,
+      "links": {
+        "cancel": "/control/stop",
+        "approve": "/control/stop"
+      },
+      "proposal": {
+        "summary": "Save one private note.",
+        "effect": {
+          "type": "note.create",
+          "text": "Review draft."
+        },
+        "expires_at": "2030-01-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "case": "proposal without a concrete effect",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "approval",
+      "mode": "propose",
+      "revision": 2,
+      "links": {
+        "cancel": "/control/stop",
+        "approve": "/control/yes"
+      },
+      "proposal": {
+        "summary": "Save one private note.",
+        "effect": {},
+        "expires_at": "2030-01-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "case": "revision starts at one",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "done",
+      "mode": "read",
+      "revision": 0,
+      "links": {},
+      "result": {
+        "text": "Complete."
+      }
+    }
+  },
+  {
+    "case": "invalid expiry date",
+    "valid": false,
+    "snapshot": {
+      "ask": "1",
+      "task": "/tasks/a1",
+      "state": "approval",
+      "mode": "propose",
+      "revision": 2,
+      "links": {
+        "cancel": "/control/stop",
+        "approve": "/control/yes"
+      },
+      "proposal": {
+        "summary": "Save one private note.",
+        "effect": {
+          "type": "note.create",
+          "text": "Review draft."
+        },
+        "expires_at": "2030-02-31T12:00:00Z"
+      }
+    }
+  }
+]
